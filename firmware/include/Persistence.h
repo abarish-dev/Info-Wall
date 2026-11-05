@@ -254,6 +254,16 @@ inline void loadSettings() {
   if (deserializeJson(d, blob) == DeserializationError::Ok) {
     applySettings(d);
     Serial.println("[NVS] restored saved config");
+#ifndef INFOWALL_SIMPLE_BUILD
+    // 1.3.3a: a main-wall build never runs Mom's simple mode. A wall that
+    // once took the Mom app's setting keeps it in NVS across reflashes, so
+    // clear it here (and save) so the wall comes back as a normal Info-Wall.
+    if (g_settings.simpleMode) {
+      g_settings.simpleMode = false;
+      g_settingsDirty = true;
+      Serial.println("[NVS] 1.3.3a: cleared simple mode on main build");
+    }
+#endif
     if (g_settings.simpleMode) { loadDaily(); simpleDefaults(); }
   }
 }

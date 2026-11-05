@@ -679,7 +679,11 @@ inline void BLEController::handleJson(const String &raw) {
   } else if (strcmp(cmd, "simple") == 0) {
     // Mom Wall (1.2.0): { simpleMode, planes, tv, born, word, cfact, ctoday,
     // math, family } (any subset). Weather/moon/map/clock use their own commands.
+#ifdef INFOWALL_SIMPLE_BUILD
     g_settings.simpleMode = doc["simpleMode"] | g_settings.simpleMode;
+#else
+    g_settings.simpleMode = false;   // 1.3.3a: main builds ignore the Mom app's simple-mode switch
+#endif
     g_settings.smPlanes   = doc["planes"]     | g_settings.smPlanes;
     g_settings.smTv       = doc["tv"]         | g_settings.smTv;
     g_settings.smBorn     = doc["born"]       | g_settings.smBorn;
