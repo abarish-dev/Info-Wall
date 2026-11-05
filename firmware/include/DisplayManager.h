@@ -44,6 +44,10 @@ class DisplayManager {
  public:
   // ---- Dog walk-by ---------------------------------------------------------
   bool dogActive() const { return dogActive_; }
+  // True while a page fade is in progress. NetworkData skips HTTPS fetches
+  // during fades so a multi-second TLS block can't leave the panel at
+  // brightness 0 (fade midpoint) for the whole request.
+  bool fading() const { return fading_; }
   void dogNow() { dogForce_ = true; }
   void dogReschedule() { dogNext_ = 0; }
 
@@ -101,11 +105,17 @@ class DisplayManager {
     dma_->setTextWrap(false);
     gfx_ = dma_;
     ensureCanvas();
-    // 1.2.5: boot card so the running version can be read off the wall.
+    // 1.2.5 / 1.3.4: boot card so the running version (and timing-tag) can be
+    // read off the wall. Main walls used to skip this; timing A/B candidates
+    // need a short card so Adam can tell which uf2 is running.
     // "C" = vertical centering active (simple mode + offscreen canvas OK).
     if (g_settings.simpleMode) {
       message("MOM'S WALL", String("v" INFOWALL_FW_VERSION INFOWALL_FW_TAG) + (canvas_ ? " C" : " -"));
       delay(2500);
+      dma_->clearScreen();
+    } else {
+      message("INFO WALL", String("v" INFOWALL_FW_VERSION INFOWALL_FW_TAG));
+      delay(1500);
       dma_->clearScreen();
     }
     width_  = PANEL_RES_X * PANEL_CHAIN;
@@ -184,9 +194,15 @@ class DisplayManager {
     }
 
     // 3) Cross-fade brightness ramp between pages.
+    // 1.3.4: never drive the panel to full black mid-fade. Mom's wall switched
+    // to instant page changes in 1.2.3 because a ~0.5 s ramp each way (and any
+    // HTTPS fetch that landed while brightness was 0) read as a black gap.
+    // Main walls keep a short fade but floor brightness so the panel always
+    // shows *something*, and NetworkData refuses fetches while fading().
     int drawBright = eff;
     if (fading_) {
       int fadeMs = (11 - constrain(g_settings.fadeSpeed, 1, 10)) * 90; // 90..900ms
+      int floorB = max(1, eff / 8);  // ~12% — visible, not a black frame
       float t = fadeMs > 0 ? (float)(now - fadeStart_) / fadeMs : 1.0f;
       if (t >= 1.0f) {
         if (fadeOut_) {
@@ -194,13 +210,15 @@ class DisplayManager {
           frameStart_ = now;
           fadeOut_   = false;
           fadeStart_ = now;
-          drawBright = 0;
+          drawBright = floorB;   // was 0 — that black frame could last seconds
+                                 // if the next loop's g_net.tick() blocked on TLS
         } else {
           fading_     = false;
           lastSwitch_ = now;
         }
       } else {
-        drawBright = fadeOut_ ? (int)(eff * (1.0f - t)) : (int)(eff * t);
+        int ramp = fadeOut_ ? (int)(eff * (1.0f - t)) : (int)(eff * t);
+        drawBright = max(floorB, ramp);
       }
     }
     uint8_t br8 = (uint8_t)map(drawBright, 0, 100, 0, 255);

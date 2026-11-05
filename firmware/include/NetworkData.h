@@ -77,8 +77,11 @@ class NetworkData {
     // and makes later handshakes EOF (-29312). Spacing them lets RAM recover.
     if (now - tLastFetch_ < kFetchGapMs) return;
     // A fetch blocks the loop for up to several seconds; don't start one while
-    // the dog is crossing the screen (it would freeze mid-step).
-    if (g_display.dogActive()) return;
+    // the dog is crossing the screen (it would freeze mid-step), or while a
+    // page fade is in progress. loop() runs g_net.tick() BEFORE g_display.tick(),
+    // so a fetch that starts right after fade-out hits brightness-floor would
+    // leave the panel dim/black for the whole TLS/GET (up to ~12s x 3).
+    if (g_display.dogActive() || g_display.fading()) return;
 
     // Clock fallback: some networks block NTP (UDP 123) while allowing HTTPS,
     // so getLocalTime() may never succeed. If the clock still isn't valid,
