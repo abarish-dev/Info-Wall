@@ -3,8 +3,9 @@
 One pick per day for word / classical / math / born-today, chosen
 deterministically from the curated lists in daily/ (each list has >= 366
 entries, so nothing repeats within a year), cached per ET date.
-Born-today comes from Wikipedia's on-this-day births feed, filtered to
-well-known older people (born 1880-1965, ranked by Wikipedia page views).
+Born-today comes from the curated daily/born_today.json list (Wikipedia
+on-this-day births, well-known older people born 1880-1965, ranked by fame).
+Deceased people are skipped so the wall does not say they "turn" a new age.
 The family message is stored in Upstash/Vercel KV when configured, else a
 local JSON file (dev only - Vercel's filesystem is ephemeral).
 """
@@ -209,8 +210,8 @@ def _fame(pages) -> list[int]:
 
 _SKIP = re.compile(r"footballer|cricketer|rugby|wrestler|racing driver|ice hockey|basketball|baseball|soccer|"
                    r"\b(duo|band|group|trio)\b|bishop|noble|prince|princess|king of|queen of|"
-                   r"Nazi|\bSS\b|criminal|murderer|killer|terrorist|dictator|gangster|mobster|fascist|"
-                   r"Holocaust|cult leader|porn", re.I)
+                   r"Nazi|\bSS\b|criminal|murderer|killer|assassin|terrorist|dictator|gangster|mobster|fascist|"
+                   r"Holocaust|cult leader|porn|sex offender|fraudster", re.I)
 _BORN_FILE = DATA / "born_today.json"
 BORN = json.loads(_BORN_FILE.read_text()) if _BORN_FILE.exists() else {}
 
@@ -223,7 +224,7 @@ def _desc(s: str) -> str:
     return re.sub(r"\s*\((?:born|died|\d{3,4})[^)]*\)", "", s or "").strip()
 
 
-def rank_births(d, composer=False):
+def rank_births(d, composer=False, limit=5):
     """Live ranking: well-known older people (born 1880-1965) or composers."""
     c = []
     for b in _births(d):
@@ -246,7 +247,7 @@ def rank_births(d, composer=False):
     order = sorted(range(len(c)), key=lambda i: -sc[i])
     return [{"name": _name(c[i][1]), "year": c[i][0], "description": _desc(c[i][1].get("description")),
              "fame": f[i], "read_more": f"https://en.wikipedia.org/wiki/{c[i][1]['title']}",
-             "thumb": (c[i][1].get("thumbnail") or {}).get("source")} for i in order[:5]]
+             "thumb": (c[i][1].get("thumbnail") or {}).get("source")} for i in order[:limit]]
 
 
 _LIKED = re.compile(r"actor|actress|singer|author|writer|novelist|poet|comedian|musician|pianist|"
@@ -272,14 +273,63 @@ def _from_file(d, key):
     return lst[0] if lst else None
 
 
+def _died_date(p) -> _dt.date | None:
+    """Parse a `died` value (ISO date, YYYY-MM, or year) into a date."""
+    raw = p.get("died") if isinstance(p, dict) else None
+    if raw in (None, "", 0):
+        return None
+    if isinstance(raw, int):
+        try:
+            return _dt.date(raw, 1, 1)
+        except ValueError:
+            return None
+    s = str(raw).strip()
+    try:
+        if len(s) >= 10 and s[4] == "-" and not s.startswith("-"):
+            return _dt.date.fromisoformat(s[:10])
+        if len(s) == 7 and s[4] == "-":
+            return _dt.date(int(s[:4]), int(s[5:7]), 1)
+        if s.isdigit() and len(s) == 4:
+            return _dt.date(int(s), 1, 1)
+    except ValueError:
+        return None
+    return None
+
+
+def _living_on(p, d: _dt.date) -> bool:
+    """True if the person had not yet died on calendar date d."""
+    dd = _died_date(p)
+    return dd is None or d < dd
+
+
 def pick_born(d):
-    b = _from_file(d, "people")
-    if not b:
-        r = rank_births(d)
-        b = r[0] if r else None
+    """Today's Born Today pick for the wall and the mom-app.
+
+    The firmware always draws "YYYY - turns N" when age is 1-109, which
+    reads as if the person is still alive. Default (and the only LED-safe
+    option without a firmware/OTA change) is to skip anyone already
+    deceased on this date and take the next living name in the day's
+    curated list. Age is year-of-date minus birth year (same formula the
+    panel uses from NTP + `by`).
+
+    A "would have been N" phrasing would need a firmware change; do not
+    set BORN_DECEASED=would for production until the panel can render it,
+    or the wall will still say "turns N".
+    """
+    include_dead = os.environ.get("BORN_DECEASED", "skip").lower() == "would"
+    people = [p for p in (BORN.get(f"{d.month:02d}{d.day:02d}") or {}).get("people") or []
+              if not _SKIP.search(p.get("description") or "")]
+    b = None
+    for p in people:
+        if include_dead or _living_on(p, d):
+            b = p
+            break
     if b:
-        b = dict(b, age=d.year - b["year"])
-    return b
+        out = dict(b, age=d.year - int(b["year"]))
+        if not _living_on(b, d):
+            out["would_have_been"] = True
+        return out
+    return None
 
 
 def _composer_born(d):

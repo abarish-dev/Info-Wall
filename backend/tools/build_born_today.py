@@ -1,6 +1,8 @@
 """Yearly refresh of daily/born_today.json (top-5 well-known people + top-5
 composers born on each MM/DD). Throttled so Wikimedia doesn't 429.
-Run:  python tools/build_born_today.py   (from backend/, ~10 min)"""
+Run:  python tools/build_born_today.py   (from backend/, ~10 min)
+Then: python tools/enrich_born_today.py && python tools/backfill_living_born.py
+to add death dates and living alternates."""
 import json, sys, time, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
