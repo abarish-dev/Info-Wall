@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fed51-angels",
+  "number": 51,
+  "title": "FEDERALIST 51",
+  "author": "James Madison",
+  "text": "If men were angels, no government would be necessary. If angels were to govern men, neither external nor internal controls on government would be necessary.",
+  "source": "https://guides.loc.gov/federalist-papers/text-51-60",
+  "enabled": true,
+  "verified": "2026-11-28"
+ },
+ {
+  "id": "fed51-ambition",
+  "number": 51,
+  "title": "FEDERALIST 51",
+  "author": "James Madison",
+  "text": "Ambition must be made to counteract ambition.",
+  "source": "https://guides.loc.gov/federalist-papers/text-51-60",
+  "enabled": false,
+  "verified": "2026-11-28"
+ },
+ {
+  "id": "fed51-justice",
+  "number": 51,
+  "title": "FEDERALIST 51",
+  "author": "James Madison",
+  "text": "Justice is the end of government. It is the end of civil society.",
+  "source": "https://guides.loc.gov/federalist-papers/text-51-60",
+  "enabled": false,
+  "verified": "2026-11-28"
+ },
+ {
+  "id": "fed10-faction",
+  "number": 10,
+  "title": "FEDERALIST 10",
+  "author": "James Madison",
+  "text": "Liberty is to faction what air is to fire, an aliment without which it instantly expires.",
+  "source": "https://guides.loc.gov/federalist-papers/text-1-10",
+  "enabled": false,
+  "verified": "2026-11-28"
+ },
+ {
+  "id": "fed70-energy",
+  "number": 70,
+  "title": "FEDERALIST 70",
+  "author": "Alexander Hamilton",
+  "text": "Energy in the Executive is a leading character in the definition of good government.",
+  "source": "https://guides.loc.gov/federalist-papers/text-61-70",
+  "enabled": false,
+  "verified": "2026-11-28"
+ }
+]

@@ -1,0 +1,372 @@
+[
+ {
+  "id": "J01",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Size of the Court",
+  "text": "The Constitution doesn't set the number of Justices; Congress does. The number has ranged from 5 to 10 and has been 9 since 1869.",
+  "sources": [
+   "https://www.supremecourt.gov/about/faq_general.aspx",
+   "https://www.fjc.gov/history/courts/supreme-court-united-states-legislative-history"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L01",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Size of the House",
+  "text": "The Constitution doesn't fix the size of the House. A 1929 law set it at 435, where it has stayed apart from a brief 437 in 1959-63.",
+  "sources": [
+   "https://history.house.gov/Historical-Highlights/1901-1950/The-Permanent-Apportionment-Act-of-1929/",
+   "https://www.congress.gov/crs-product/IN11547"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "X01",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "No Cabinet Clause",
+  "text": "The word \"Cabinet\" never appears in the Constitution. It only says the President may ask department heads for written advice.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Word absence checked against the full archives.gov transcript and amendments by script."
+ },
+ {
+  "id": "J02",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "No Job Requirements",
+  "text": "The Constitution sets no age, schooling or profession rules for Justices. A Justice needn't be a lawyer, though all have been trained in law.",
+  "sources": [
+   "https://www.supremecourt.gov/about/faq_general.aspx"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L02",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "The Speaker",
+  "text": "The Constitution doesn't require the Speaker to be a House member. Every Speaker so far has been one.",
+  "sources": [
+   "https://constitution.congress.gov/browse/article-1/section-2/clause-5/",
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "as-of 2026-11: every Speaker so far has been a sitting Member."
+ },
+ {
+  "id": "X02",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Presidential Oath",
+  "text": "The presidential oath written in the Constitution doesn't include \"So help me God.\" Those four words are not in the text of Article II.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Checked against the Article II, Section 1 text by script."
+ },
+ {
+  "id": "J03",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Court Without a Home",
+  "text": "The Supreme Court had no building of its own until 1935, its 146th year. It borrowed space, mostly in the Capitol, until then.",
+  "sources": [
+   "https://www.supremecourt.gov/about/buildinghistory.aspx"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L03",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Where Reps Live",
+  "text": "A Representative must live in the state they represent, but the Constitution doesn't require living in their district.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article I, Section 2: \"an Inhabitant of that State\"."
+ },
+ {
+  "id": "X03",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Veto Champion",
+  "text": "Franklin D. Roosevelt vetoed 635 bills, more than any other President: 372 regular vetoes and 263 pocket vetoes, over 12 years.",
+  "sources": [
+   "https://www.senate.gov/legislative/vetoes/vetoCounts.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "J04",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Chief Justice Title",
+  "text": "The official title is Chief Justice of the United States, not Chief Justice of the Supreme Court. Congress began using it in 1866.",
+  "sources": [
+   "https://www.fjc.gov/history/administration/administrative-bodies-office-chief-justice-1789-present"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L04",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "27th Amendment",
+  "text": "Congress proposed the 27th Amendment, about its own pay, in 1789. It was finally ratified in 1992, more than 200 years later.",
+  "sources": [
+   "https://history.house.gov/Historical-Highlights/1700s/The-27th-Amendment/",
+   "https://www.archives.gov/publications/prologue/2017/spring/historian-27-amendment"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "X04",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Two Numbers",
+  "text": "Grover Cleveland is counted as both the 22nd and the 24th President, because his two terms in office were not back to back.",
+  "sources": [
+   "https://www.whitehouse.gov/presidents/grover-cleveland/"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "J05",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Impeached Justice",
+  "text": "Samuel Chase is the only Supreme Court Justice ever impeached. The House impeached him in 1804; the Senate acquitted him in 1805.",
+  "sources": [
+   "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-chase.htm",
+   "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-list.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L05",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Filibuster Math",
+  "text": "Since 1975, ending a Senate filibuster has taken 60 of the 100 votes. Before that, it took two-thirds of the senators who were voting.",
+  "sources": [
+   "https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "X05",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Term Limits",
+  "text": "Until the 22nd Amendment was ratified in 1951, the Constitution set no limit on how many terms a President could serve.",
+  "sources": [
+   "https://www.archives.gov/education/lessons/inaugural-quiz/answer-01.html",
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article II sets a four-year term only; amendment text and date from archives.gov."
+ },
+ {
+  "id": "J06",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Marbury v. Madison",
+  "text": "Marbury v. Madison (1803) was the first case in which the Supreme Court struck down a law passed by Congress. John Marshall wrote the opinion.",
+  "sources": [
+   "https://www.fjc.gov/history/cases/cases-that-shaped-the-federal-courts/marbury-v-madison"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L06",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Longest Speech",
+  "text": "Sen. Cory Booker holds the Senate's longest-speech record: 25 hours, 5 minutes in 2025. Strom Thurmond's 1957 mark was 24h 18m.",
+  "sources": [
+   "https://www.senate.gov/legislative/AllNightSessions.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": "as-of 2026-11: record stands until broken."
+ },
+ {
+  "id": "X06",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "President and Chief",
+  "text": "William Howard Taft was President (1909-1913) and later Chief Justice (1921-1930), the only person to lead both branches.",
+  "sources": [
+   "https://www.whitehouse.gov/presidents/william-howard-taft/",
+   "https://www.supremecourt.gov/about/members_text.aspx"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "J07",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Judges' Terms",
+  "text": "Federal judges serve \"during good Behaviour,\" with no set term, and Congress can't reduce their pay while they're in office.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript",
+   "https://www.supremecourt.gov/visiting/activities/pdf/SupremeCourt101_January2026.pdf"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article III, Section 1."
+ },
+ {
+  "id": "L07",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Declaring War",
+  "text": "Only Congress can declare war. It has done so 11 times, most recently in World War II.",
+  "sources": [
+   "https://www.senate.gov/about/powers-procedures/declarations-of-war.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "X07",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Impeached Presidents",
+  "text": "Three Presidents have been impeached by the House: Andrew Johnson, Bill Clinton and Donald Trump (twice). None was convicted.",
+  "sources": [
+   "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-list.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": "as-of 2026-11: Senate list shows 2020 and 2021 Trump trials, all not guilty."
+ },
+ {
+  "id": "J08",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "First Senate Bill",
+  "text": "The first bill introduced in the Senate became the Judiciary Act of 1789, which set up 13 judicial districts and the federal courts.",
+  "sources": [
+   "https://www.supremecourt.gov/about/institution.aspx"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "L08",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "First Congresswoman",
+  "text": "Jeannette Rankin of Montana was sworn into the House in 1917, three years before the 19th Amendment gave women the vote.",
+  "sources": [
+   "https://history.house.gov/HistoricalHighlight/Detail/35877",
+   "https://history.house.gov/HistoricalHighlight/Detail/35873"
+  ],
+  "verified": "2026-11-28",
+  "note": "19th Amendment ratified 1920."
+ },
+ {
+  "id": "X08",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Inauguration Day",
+  "text": "The 20th Amendment (1933) changed the inauguration date. Franklin Roosevelt in 1937 was the first President inaugurated on January 20.",
+  "sources": [
+   "https://www.archives.gov/education/lessons/inaugural-quiz/answer-07.html"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ },
+ {
+  "id": "J09",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Trying a President",
+  "text": "When a President is tried in the Senate, the Chief Justice presides, not the Vice President.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article I, Section 3."
+ },
+ {
+  "id": "L09",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "No Nobility",
+  "text": "Congress can't grant titles of nobility, and no federal official may accept one from a foreign state without Congress's consent.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article I, Section 9."
+ },
+ {
+  "id": "X09",
+  "branch": "EXECUTIVE BRANCH",
+  "title": "EXECUTIVE BRANCH",
+  "topic": "Pardon Power",
+  "text": "The President can pardon federal offenses, but not impeachments. The Constitution says \"except in Cases of Impeachment.\"",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article II, Section 2."
+ },
+ {
+  "id": "J10",
+  "branch": "JUDICIAL BRANCH",
+  "title": "JUDICIAL BRANCH",
+  "topic": "Treason",
+  "text": "Treason has a strict test in the Constitution: a conviction needs two witnesses to the same overt act, or a confession in open court.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article III, Section 3."
+ },
+ {
+  "id": "L10",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Treaties",
+  "text": "The Senate alone approves treaties, by a two-thirds vote of the senators present. The House has no vote, and the President cannot ratify one alone.",
+  "sources": [
+   "https://www.archives.gov/founding-docs/constitution-transcript"
+  ],
+  "verified": "2026-11-28",
+  "note": "Article II, Section 2."
+ },
+ {
+  "id": "L11",
+  "branch": "LEGISLATIVE BRANCH",
+  "title": "LEGISLATIVE BRANCH",
+  "topic": "Tie-Breaking VP",
+  "text": "The Vice President votes in the Senate only to break ties. The first Vice President, John Adams, did it 29 times.",
+  "sources": [
+   "https://www.senate.gov/about/resources/pdf/vice-president-tie-votes-1789-present.pdf",
+   "https://www.senate.gov/legislative/TieVotes.htm"
+  ],
+  "verified": "2026-11-28",
+  "note": ""
+ }
+]

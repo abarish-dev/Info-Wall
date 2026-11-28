@@ -42,6 +42,8 @@ MATH = _load("math_facts.json")
 EARTH = _load("earth_facts.json")
 SPORTS = _load("sports_facts.json")
 YIDDISH = _load("yiddish_words.json")   # Mom Wall 1.2.23: Learn Yiddish
+CIVICS = _load("civics_facts.json")         # main walls (server-only, rides the sports slot): US civics, one verified fact each
+FEDERALIST = [q for q in _load("federalist_quotes.json") if q.get("enabled")]
 HISTORY = _load("this_day_history.json")   # Mom Wall 1.2.23: This Day in History, keyed MM-DD  # main walls 1.3.2: Olympics / NFL / MLB / UFC  # Mom Wall 1.2.21: geography + geology
 
 _cache: dict = {}
@@ -161,6 +163,76 @@ def pick_sports(d):
     lst = SPORTS[kind]
     f = lst[((doy - 1) // 4) % len(lst)]
     return {"kind": kind, "title": SPORT_TITLES[kind], "topic": f["topic"], "text": f["text"], "source": f["source"]}
+
+
+# ---- Civics + Federalist (main walls, server-only) --------------------------
+# Firmware 1.3.3 has no civics/Federalist slide type, but its Trivia section
+# draws whatever title/topic/text the server sends in pt/ps/px (the sports
+# slot, shown on main walls only; Mom Wall's simple mode never draws it). So
+# those two slides share that slot with sports trivia on a repeating cycle of
+# days. Edit TRIVIA_SLOT_CYCLE (or set env TRIVIA_SLOT_CYCLE="civics,sports,...")
+# to change the mix; no firmware change is involved.
+DEFAULT_SLOT_CYCLE = ["civics", "sports", "civics", "sports", "federalist", "sports", "civics", "sports"]
+_SLOT_KINDS = {"civics", "sports", "federalist"}
+
+
+def slot_cycle() -> list[str]:
+    raw = os.environ.get("TRIVIA_SLOT_CYCLE", "")
+    cyc = [t.strip().lower() for t in raw.split(",") if t.strip()] or list(DEFAULT_SLOT_CYCLE)
+    if not set(cyc) <= _SLOT_KINDS:
+        cyc = list(DEFAULT_SLOT_CYCLE)
+    if "federalist" in cyc and not FEDERALIST:
+        cyc = [("civics" if t == "federalist" else t) for t in cyc]
+    return cyc
+
+
+def slot_kind(d) -> tuple[str, int]:
+    """(kind, n): today's slot kind and how many earlier days of that kind came
+    before it (continuous across years, so facts never reset on Jan 1)."""
+    cyc = slot_cycle()
+    n = d.toordinal()
+    pos = n % len(cyc)
+    kind = cyc[pos]
+    return kind, (n // len(cyc)) * cyc.count(kind) + cyc[:pos].count(kind)
+
+
+def pick_civics(d, n: int | None = None):
+    """One lesser-known US civics fact a day (30 facts, deterministic by date)."""
+    if n is None:
+        kind, n = slot_kind(d)
+        if kind != "civics":   # asked for the civics fact on a non-civics day: count civics days only
+            cyc = slot_cycle()
+            o = d.toordinal()
+            n = (o // len(cyc)) * cyc.count("civics") + cyc[: o % len(cyc)].count("civics")
+    f = CIVICS[n % len(CIVICS)]
+    return {"id": f["id"], "kind": "civics", "title": f["title"], "topic": f["topic"], "text": f["text"],
+            "source": f["sources"][0], "sources": f["sources"]}
+
+
+def pick_federalist(d, n: int | None = None):
+    """Federalist quote (only enabled ones rotate; today just No. 51)."""
+    if not FEDERALIST:
+        return None
+    if n is None:
+        kind, n = slot_kind(d)
+    q = FEDERALIST[n % len(FEDERALIST)]
+    return {"id": q["id"], "kind": "federalist", "title": q["title"], "topic": q["author"], "text": f'"{q["text"]}"',
+            "number": q["number"], "quote": q["text"], "source": q["source"]}
+
+
+def pick_trivia_slot(d):
+    """What the firmware's sports-trivia slot (pt/ps/px) shows today."""
+    kind, n = slot_kind(d)
+    if kind == "civics":
+        return pick_civics(d, n)
+    if kind == "federalist":
+        r = pick_federalist(d, n)
+        if r:
+            return r
+    k = list(SPORT_TITLES)[n % 4]
+    lst = SPORTS[k]
+    f = lst[(n // 4) % len(lst)]
+    return {"kind": k, "title": SPORT_TITLES[k], "topic": f["topic"], "text": f["text"], "source": f["source"]}
 
 
 def _is_pyth(x):
@@ -467,7 +539,8 @@ def daily(d: _dt.date | None = None) -> dict:
             return _cache[key]
     out = {"date": key, "word": pick_word(d), "classical_fact": pick_fact(d),
            "classical_today": pick_classical_today(d), "math": pick_math(d), "earth": pick_earth(d), "sports": pick_sports(d),
-           "yiddish": pick_yiddish(d), "history": pick_history(d)}
+           "yiddish": pick_yiddish(d), "history": pick_history(d),
+           "civics": pick_civics(d), "federalist": pick_federalist(d), "trivia_slot": pick_trivia_slot(d)}
     try:
         out["born"] = pick_born(d)
     except Exception:  # noqa: BLE001
@@ -498,7 +571,7 @@ def device_daily(d: _dt.date | None = None, wall: str = "mom") -> dict:
         "ck": (ct or {}).get("kind", ""),
         "mb": ascii_(m["big"]), "mt": ascii_(m["text"]),
         "gt": ascii_(x["earth"]["title"]), "gs": ascii_(x["earth"]["topic"]), "gx": ascii_(x["earth"]["text"]),
-        "pt": ascii_(x["sports"]["title"]), "ps": ascii_(x["sports"]["topic"]), "px": ascii_(x["sports"]["text"]),
+        "pt": ascii_(x["trivia_slot"]["title"]), "ps": ascii_(x["trivia_slot"]["topic"]), "px": ascii_(x["trivia_slot"]["text"]),
         "yt": ascii_(x["yiddish"]["title"]), "ys": ascii_(x["yiddish"]["word"]), "yx": ascii_(x["yiddish"]["meaning"]),
         "ht": ascii_(h["title"]) if h else "", "hs": ascii_(h["when"]) if h else "", "hx": ascii_(h["text"]) if h else "",
         "fm": ascii_(fam.get("text", "")), "ff": ascii_(fam.get("from", "")),
