@@ -2804,11 +2804,13 @@ def api_daily(date: str = ""):
 
 
 @api_router.get("/device/daily")
-def device_daily(date: str = "", wall: str = "mom", user_agent: str = Header(default="")):
-    """Compact ASCII version for the panel's simple-mode slides."""
+def device_daily(date: str = "", wall: str = "mom", mode: str = "", user_agent: str = Header(default="")):
+    """Compact ASCII version for the panel's simple-mode slides.
+    Mom Wall is recognised by its User-Agent ("InfoWall/x (simple; id=...)") or `mode=simple`."""
     _daily.seen_note(user_agent, "daily")
     import datetime as _d
-    return _daily.device_daily(_d.date.fromisoformat(date) if date else None, wall)
+    simple = mode.lower() == "simple" or (not mode and "(simple;" in user_agent)
+    return _daily.device_daily(_d.date.fromisoformat(date) if date else None, wall, simple)
 
 
 class FamilyMsg(BaseModel):

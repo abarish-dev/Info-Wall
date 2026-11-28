@@ -43,7 +43,10 @@ EARTH = _load("earth_facts.json")
 SPORTS = _load("sports_facts.json")
 YIDDISH = _load("yiddish_words.json")   # Mom Wall 1.2.23: Learn Yiddish
 CIVICS = _load("civics_facts.json")         # main walls (server-only, rides the sports slot): US civics, one verified fact each
-FEDERALIST = [q for q in _load("federalist_quotes.json") if q.get("enabled")]
+# All 85 Federalist papers (one verified quote each), rotating in order with No. 51 first;
+# extra/optional quotes ship with enabled=false and are skipped.
+FEDERALIST = sorted((q for q in _load("federalist_quotes.json") if q.get("enabled")),
+                    key=lambda q: (q["number"] - 51) % 85)
 HISTORY = _load("this_day_history.json")   # Mom Wall 1.2.23: This Day in History, keyed MM-DD  # main walls 1.3.2: Olympics / NFL / MLB / UFC  # Mom Wall 1.2.21: geography + geology
 
 _cache: dict = {}
@@ -174,6 +177,7 @@ def pick_sports(d):
 # to change the mix; no firmware change is involved.
 DEFAULT_SLOT_CYCLE = ["civics", "sports", "civics", "sports", "federalist", "sports", "civics", "sports"]
 _SLOT_KINDS = {"civics", "sports", "federalist"}
+FEDERALIST_START = _dt.date(2026, 11, 28)
 
 
 def slot_cycle() -> list[str]:
@@ -196,14 +200,17 @@ def slot_kind(d) -> tuple[str, int]:
     return kind, (n // len(cyc)) * cyc.count(kind) + cyc[:pos].count(kind)
 
 
+def kind_ordinal(d, kind: str) -> int:
+    """How many days of `kind` precede d's position in the cycle (works on any date)."""
+    cyc = slot_cycle()
+    o = d.toordinal()
+    return (o // len(cyc)) * cyc.count(kind) + cyc[: o % len(cyc)].count(kind)
+
+
 def pick_civics(d, n: int | None = None):
     """One lesser-known US civics fact a day (30 facts, deterministic by date)."""
     if n is None:
-        kind, n = slot_kind(d)
-        if kind != "civics":   # asked for the civics fact on a non-civics day: count civics days only
-            cyc = slot_cycle()
-            o = d.toordinal()
-            n = (o // len(cyc)) * cyc.count("civics") + cyc[: o % len(cyc)].count("civics")
+        n = kind_ordinal(d, "civics")
     f = CIVICS[n % len(CIVICS)]
     return {"id": f["id"], "kind": "civics", "title": f["title"], "topic": f["topic"], "text": f["text"],
             "source": f["sources"][0], "sources": f["sources"]}
@@ -214,8 +221,9 @@ def pick_federalist(d, n: int | None = None):
     if not FEDERALIST:
         return None
     if n is None:
-        kind, n = slot_kind(d)
-    q = FEDERALIST[n % len(FEDERALIST)]
+        n = kind_ordinal(d, "federalist")
+    # No. 51 is first: the first Federalist day (2026-11-28) shows it, then 52, 53 ... 85, 1 ... 50.
+    q = FEDERALIST[(n - kind_ordinal(FEDERALIST_START, "federalist")) % len(FEDERALIST)]
     return {"id": q["id"], "kind": "federalist", "title": q["title"], "topic": q["author"], "text": f'"{q["text"]}"',
             "number": q["number"], "quote": q["text"], "source": q["source"]}
 
@@ -553,12 +561,20 @@ def daily(d: _dt.date | None = None) -> dict:
     return out
 
 
-def device_daily(d: _dt.date | None = None, wall: str = "mom") -> dict:
-    """Compact ASCII payload for the panel (fits a small JSON doc)."""
+def device_daily(d: _dt.date | None = None, wall: str = "mom", simple: bool = False) -> dict:
+    """Compact ASCII payload for the panel (fits a small JSON doc).
+
+    simple=True is Mom Wall (User-Agent "InfoWall/x (simple; ...)"): her firmware
+    never draws the sports-trivia slot (pt/ps/px) but does draw the geography/
+    geology slot (gt/gs/gx) with whatever title/topic/text the server sends, so on
+    civics/Federalist days that slot carries them instead (server-only)."""
     x = daily(d)
     w, m, b, ct, cf = x["word"], x["math"], x["born"], x["classical_today"], x["classical_fact"]
     fam = family_get(wall)
     h = x.get("history")
+    earth = x["earth"]
+    if simple and x["trivia_slot"]["kind"] in ("civics", "federalist"):
+        earth = x["trivia_slot"]
     return {
         "d": x["date"],
         "w": ascii_(w["word"]), "wp": ascii_(w["pron"]), "ws": ascii_(w["pos"]),
@@ -570,7 +586,7 @@ def device_daily(d: _dt.date | None = None, wall: str = "mom") -> dict:
         "cx": ascii_(ct.get("description", "")) if ct else "", "cy": (ct or {}).get("year") or 0,
         "ck": (ct or {}).get("kind", ""),
         "mb": ascii_(m["big"]), "mt": ascii_(m["text"]),
-        "gt": ascii_(x["earth"]["title"]), "gs": ascii_(x["earth"]["topic"]), "gx": ascii_(x["earth"]["text"]),
+        "gt": ascii_(earth["title"]), "gs": ascii_(earth["topic"]), "gx": ascii_(earth["text"]),
         "pt": ascii_(x["trivia_slot"]["title"]), "ps": ascii_(x["trivia_slot"]["topic"]), "px": ascii_(x["trivia_slot"]["text"]),
         "yt": ascii_(x["yiddish"]["title"]), "ys": ascii_(x["yiddish"]["word"]), "yx": ascii_(x["yiddish"]["meaning"]),
         "ht": ascii_(h["title"]) if h else "", "hs": ascii_(h["when"]) if h else "", "hx": ascii_(h["text"]) if h else "",
