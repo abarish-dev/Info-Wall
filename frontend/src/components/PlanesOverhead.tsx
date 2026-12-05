@@ -24,7 +24,7 @@ import {
   type NearbyFlight,
 } from "@/src/services/flights";
 
-const REFRESH_MS = 25000;
+const REFRESH_MS = 60000;
 
 export function PlanesOverhead({
   lat,

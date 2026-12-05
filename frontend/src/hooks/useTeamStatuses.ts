@@ -28,7 +28,7 @@ export function useTeamStatuses(teams: string[]) {
     };
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(load, 300);
-    const id = setInterval(load, 30000);
+    const id = setInterval(load, 60000);
     return () => {
       alive = false;
       if (timer.current) clearTimeout(timer.current);

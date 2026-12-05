@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Header
+from fastapi import FastAPI, APIRouter, HTTPException, Header, Request, Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 import logging
@@ -6,6 +6,7 @@ import requests
 from pathlib import Path
 
 from airlines import resolve_airline
+import polling as _polling   # CDN TTLs + poll hints (CPU diet)
 
 
 ROOT_DIR = Path(__file__).parent
@@ -30,7 +31,8 @@ MILES_PER_NM = 1.15078
 # Tiny in-memory cache so a brief upstream rate-limit (429) or hiccup degrades
 # to the last good result instead of surfacing an error in the app.
 _flight_cache: dict = {}
-_FLIGHT_CACHE_TTL = 120  # seconds a cached result is considered fresh
+_FLIGHT_CACHE_TTL = 600  # seconds a cached result may be served when adsb.lol FAILS
+_FLIGHT_FRESH_TTL = 55   # seconds a cached result is served WITHOUT calling adsb.lol
 
 
 @api_router.get("/flights/nearby")
@@ -43,9 +45,12 @@ def flights_nearby(lat: float, lon: float, radius: float = 25):
     nm = max(1, min(250, round(radius / MILES_PER_NM)))
     url = f"{ADSB_BASE}/lat/{lat}/lon/{lon}/dist/{nm}"
     cache_key = f"{round(lat, 2)}:{round(lon, 2)}:{nm}"
+    fresh = _flight_cache.get(cache_key)
+    if fresh and _time.time() - fresh["ts"] < _FLIGHT_FRESH_TTL:
+        return fresh["payload"]   # CPU diet: no upstream call inside the fresh window
     try:
         resp = requests.get(
-            url, timeout=8, headers={"User-Agent": "InfoWall/1.0"}
+            url, timeout=4, headers={"User-Agent": "InfoWall/1.0"}
         )
         resp.raise_for_status()
         data = resp.json()
@@ -140,7 +145,7 @@ def _verify_ticker(sym: str) -> dict:
             "https://query1.finance.yahoo.com/v1/finance/search",
             params={"q": sym, "quotesCount": 6, "newsCount": 0},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         quotes = r.json().get("quotes", [])
@@ -286,7 +291,7 @@ def tv_search(q: str):
         r = requests.get(
             "https://api.tvmaze.com/search/shows",
             params={"q": q},
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         rows = r.json()
@@ -360,7 +365,7 @@ def _us_alternative(name: str, exclude_id) -> dict | None:
     """Exact-title, running, US-origin TVmaze show other than the match."""
     try:
         r = requests.get("https://api.tvmaze.com/search/shows",
-                         params={"q": name}, timeout=8)
+                         params={"q": name}, timeout=5)
         r.raise_for_status()
         want = _norm_title(name)
         for row in r.json() or []:
@@ -368,7 +373,7 @@ def _us_alternative(name: str, exclude_id) -> dict | None:
             if (sh.get("id") != exclude_id and _norm_title(sh.get("name")) == want
                     and sh.get("status") == "Running" and _is_us_origin(sh)):
                 rr = requests.get(f"https://api.tvmaze.com/shows/{sh['id']}",
-                                  timeout=8)
+                                  timeout=5)
                 rr.raise_for_status()
                 return _attach_episodes(rr.json())
     except Exception as exc:  # noqa: BLE001
@@ -378,7 +383,7 @@ def _us_alternative(name: str, exclude_id) -> dict | None:
 
 def _season_episode_count(show_id: int, season: int) -> int | None:
     try:
-        r = requests.get(f"https://api.tvmaze.com/shows/{show_id}/episodes", timeout=8)
+        r = requests.get(f"https://api.tvmaze.com/shows/{show_id}/episodes", timeout=5)
         r.raise_for_status()
         n = sum(1 for e in r.json() or []
                 if e.get("season") == season and e.get("type", "regular") == "regular")
@@ -585,7 +590,7 @@ def _quote_one(sym: str) -> dict:
             f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
             params={"interval": "1d", "range": "1d"},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         meta = r.json()["chart"]["result"][0]["meta"]
@@ -609,7 +614,7 @@ def _quote_one(sym: str) -> dict:
 
 
 @api_router.get("/tickers/quotes")
-def tickers_quotes(symbols: str):
+def tickers_quotes(symbols: str, response: Response = None):
     """Live price + daily change for a comma-separated list of symbols."""
     seen = set()
     results = []
@@ -619,6 +624,9 @@ def tickers_quotes(symbols: str):
             continue
         seen.add(sym)
         results.append(_quote_one(sym))
+    if response is not None:
+        s_max, swr = _polling.quotes_ttl(seen, _polling.et_now())
+        _polling.apply_edge(response, min(s_max, 300), swr)
     return {"results": results}
 
 
@@ -633,7 +641,7 @@ def tv_episodes(id: int):  # noqa: A002
         r = requests.get(
             f"https://api.tvmaze.com/shows/{id}",
             params={"embed": "episodes"},
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         show = r.json()
@@ -829,14 +837,14 @@ def _scoreboard_map(sport: str, lg: str) -> dict:
 
     key = f"{sport}/{lg}"
     cached = _sb_cache.get(key)
-    if cached and _time.time() - cached["ts"] < 60:
+    if cached and _time.time() - cached["ts"] < cached.get("ttl", 60):
         return cached["data"]
     m: dict = {}
     try:
         r = requests.get(
             f"{_ESPN_BASE}/{sport}/{lg}/scoreboard",
             headers=_ESPN_HEADERS,
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         for e in r.json().get("events", []):
@@ -865,7 +873,7 @@ def _scoreboard_map(sport: str, lg: str) -> dict:
                     "logo": team.get("logo"),
                     "date": e.get("date"),
                 }
-        _sb_cache[key] = {"ts": _time.time(), "data": m}
+        _sb_cache[key] = {"ts": _time.time(), "data": m, "ttl": _polling.scoreboard_ttl(m)}
     except Exception as exc:  # noqa: BLE001
         logger.warning("espn scoreboard failed %s/%s: %s", sport, lg, exc)
     return m
@@ -880,7 +888,7 @@ def _next_event_from_schedule(sport: str, lg: str, abbr: str):
         r = requests.get(
             f"{_ESPN_BASE}/{sport}/{lg}/teams/{abbr.lower()}/schedule",
             headers=_ESPN_HEADERS,
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         events = r.json().get("events") or []  # chronological
@@ -1015,14 +1023,14 @@ def _team_status_one(code: str) -> dict:
             return data
 
     cached = _team_cache.get(code)
-    if cached and _time.time() - cached["ts"] < _TEAM_TTL:
+    if cached and _time.time() - cached["ts"] < _polling.team_cache_ttl(cached["data"]):
         return cached["data"]
 
     try:
         r = requests.get(
             f"{_ESPN_BASE}/{sport}/{lg}/teams/{abbr.lower()}",
             headers=_ESPN_HEADERS,
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         t = r.json().get("team", {})
@@ -1316,7 +1324,7 @@ def _apply_postseason(code: str, s: dict) -> dict:
 
 
 @api_router.get("/teams/status")
-def teams_status(teams: str):
+def teams_status(teams: str, response: Response = None):
     """Next/live game highlight for a pipe-separated list of LEAGUE:ABBR codes."""
     results = []
     for raw in teams.split("|"):
@@ -1325,6 +1333,9 @@ def teams_status(teams: str):
             st = _apply_postseason(code, _team_status_one(code))
             st.update(_game_fields(code, st))
             results.append(st)
+    if response is not None:
+        s_max, swr = _polling.scores_edge_ttl(_polling.scores_poll_hint(results))
+        _polling.apply_edge(response, s_max, swr)
     return {"results": results}
 
 
@@ -1355,7 +1366,7 @@ def _wx_openmeteo(lat: float, lon: float) -> dict:
             "timezone": "auto",
             "forecast_days": 4,
         },
-        timeout=8,
+        timeout=5,
     )
     r.raise_for_status()
     j = r.json()
@@ -1420,7 +1431,7 @@ def _wx_wttr(lat: float, lon: float) -> dict:
         f"https://wttr.in/{lat},{lon}",
         params={"format": "j1"},
         headers={"User-Agent": "curl/8"},
-        timeout=8,
+        timeout=5,
     )
     r.raise_for_status()
     j = r.json()
@@ -1615,16 +1626,18 @@ def _win_name(code: str, s: dict) -> str:
 
 
 @api_router.get("/device/scores")
-def device_scores(teams: str):
+def device_scores(teams: str, response: Response = None):
     def _ascii(s):
         return (s or "").replace("🔴", "LIVE ").encode("ascii", "ignore").decode().strip()
 
     out = []
+    statuses = []
     for raw in teams.split("|"):
         code = raw.strip().upper()
         if not code:
             continue
         s = _apply_postseason(code, _team_status_one(code))
+        statuses.append(s)
         out.append(
             {
                 "c": code,
@@ -1649,7 +1662,14 @@ def device_scores(teams: str):
             "nt": gf["nextTime"],
             "wn": _win_name(code, s),
         })
-    return {"t": out}
+    # Poll hint for new firmware ("np" = seconds until the next useful poll)
+    # and the CDN TTL that makes OLD firmware (30 s polls) cost nothing between
+    # games: the edge answers repeat polls until the next game is near.
+    np_s = _polling.scores_poll_hint(statuses)
+    if response is not None:
+        s_max, swr = _polling.scores_edge_ttl(np_s)
+        _polling.apply_edge(response, s_max, swr)
+    return {"t": out, "np": np_s}
 
 
 @api_router.get("/device/time")
@@ -1663,7 +1683,7 @@ async def device_time():
 
 
 @api_router.get("/device/quotes")
-def device_quotes(symbols: str):
+def device_quotes(symbols: str, response: Response = None):
     seen, out = set(), []
     for raw in symbols.split(","):
         sym = raw.strip().upper()
@@ -1672,6 +1692,9 @@ def device_quotes(symbols: str):
         seen.add(sym)
         q = _quote_one(sym)
         out.append({"s": sym, "p": q.get("price"), "c": q.get("changePct")})
+    if response is not None:
+        s_max, swr = _polling.quotes_ttl(seen, _polling.et_now())
+        _polling.apply_edge(response, s_max, swr)
     return {"q": out}
 
 
@@ -1871,7 +1894,7 @@ def _ap(a):
 
 
 _route_cache: dict = {}
-_ROUTE_TTL = 6 * 3600
+_ROUTE_TTL = 12 * 3600
 
 
 def _route_for(callsign: str) -> dict:
@@ -1887,7 +1910,7 @@ def _route_for(callsign: str) -> dict:
     if hit and _time.time() - hit["ts"] < hit.get("ttl", _ROUTE_TTL):
         return hit["data"]
     out: dict = {}
-    ttl = 600  # transient failure (timeout / 5xx / 429): retry in 10 min
+    ttl = 1800  # transient failure (timeout / 5xx / 429): retry in 30 min
     try:
         r = requests.get(
             f"https://api.adsbdb.com/v0/callsign/{cs}",
@@ -1939,8 +1962,9 @@ def _route_fits(rt: dict, f: dict) -> bool:
 # keyless, community-run). One POST per refresh for all uncached callsigns;
 # per-callsign cache 8h (misses too). adsbdb (_route_for) stays as fallback
 # and as the source of the IATA flight number.
-_ADSBIM_TTL = 8 * 3600
+_ADSBIM_TTL = 12 * 3600
 _adsbim_cache: dict = {}
+_adsbim_down_until = 0.0   # backoff after a failed POST (it is currently 403ing)
 _ADSBIM_UA = "Info-Wall/1.0 (personal LED wall; github.com/abarish-dev/Info-Wall)"
 
 
@@ -1960,6 +1984,9 @@ def _adsbim_routes(flights: list) -> dict:
             out[cs] = hit["aps"]
         else:
             ask.append({"callsign": cs, "lat": f["lat"], "lng": f["lon"]})
+    global _adsbim_down_until
+    if ask and now < _adsbim_down_until:
+        ask = []
     if ask:
         try:
             r = requests.post("https://adsb.im/api/0/routeset", json={"planes": ask},
@@ -1974,6 +2001,7 @@ def _adsbim_routes(flights: list) -> dict:
                 out[cs] = aps
         except Exception as exc:  # noqa: BLE001
             logger.info("adsb.im routeset failed: %s", exc)
+            _adsbim_down_until = now + 900
     return out
 
 
@@ -2017,8 +2045,33 @@ def _pick_leg(aps: list, f: dict) -> dict:
     return {}
 
 
+_planes_cache: dict = {}
+_PLANES_TTL = 55
+
+
+def _route_cached(cs: str) -> bool:
+    import time as _time
+    hit = _route_cache.get((cs or "").strip().upper())
+    return bool(hit and _time.time() - hit["ts"] < hit.get("ttl", _ROUTE_TTL))
+
+
 @api_router.get("/device/planes")
-def device_planes(lat: float, lon: float, radius: float = 25):
+def device_planes(lat: float, lon: float, radius: float = 25, response: Response = None):
+    import time as _time
+    key = f"{round(lat, 3)}:{round(lon, 3)}:{radius}"
+    hit = _planes_cache.get(key)
+    if hit and _time.time() - hit["ts"] < _PLANES_TTL:
+        out = hit["data"]
+    else:
+        out = _device_planes_build(lat, lon, radius)
+        _planes_cache[key] = {"ts": _time.time(), "data": out}
+    if response is not None:
+        s, swr = _polling.planes_ttl(_polling.et_now())
+        _polling.apply_edge(response, s, swr)
+    return out
+
+
+def _device_planes_build(lat: float, lon: float, radius: float = 25):
     """Compact nearby-aircraft list for the panel.
 
     Original fields (kept for older firmware): f callsign, al airline name,
@@ -2045,10 +2098,13 @@ def device_planes(lat: float, lon: float, radius: float = 25):
 
     want = [f["callsign"] for f in flights if _iata(f["callsign"])]
     routes: dict = {}
-    if want:
-        with ThreadPoolExecutor(max_workers=min(6, len(want))) as ex:
-            for cs, rt in zip(want, ex.map(_route_for, want)):
-                routes[cs] = rt
+    # CPU diet: callsigns whose route is already cached need no thread pool.
+    need = [cs for cs in want if not _route_cached(cs)]
+    if need:
+        with ThreadPoolExecutor(max_workers=min(6, len(need))) as ex:
+            list(ex.map(_route_for, need))
+    for cs in want:
+        routes[cs] = _route_for(cs)
     im = _adsbim_routes([f for f in flights if _iata(f["callsign"])])
     for f in flights:
         cs = f["callsign"]
@@ -2157,7 +2213,15 @@ def _markets_weekend_closed(now=None) -> bool:
 
 
 @api_router.get("/device/markets")
-def device_markets():
+def device_markets(response: Response = None):
+    data = _device_markets_build()
+    if response is not None:
+        s_max, swr = _polling.markets_ttl(data.get("st"), _polling.et_now())
+        _polling.apply_edge(response, s_max, swr)
+    return data
+
+
+def _device_markets_build():
     """Compact payload for the panel's optional Markets page.
     {"st": "Open"|"Pre-mkt"|"After hrs"|"Closed",
      "m": [{"n": "S&P 500", "v": 7720.12, "c": 0.7, "sp": [0..13 | -1], "b": 6}]}"""
@@ -2170,7 +2234,7 @@ def device_markets():
         # the panel (any firmware) drop the Markets page from the rotation.
         return {"st": "Closed", "m": []}
     cached = _markets_cache.get("d")
-    if cached and now - cached["ts"] < 60:
+    if cached and now - cached["ts"] < 120:
         return cached["data"]
     from datetime import datetime as _dt
     from zoneinfo import ZoneInfo
@@ -2526,7 +2590,7 @@ def _folly_water_temp() -> int | None:
                 "time_zone": "lst_ldt",
                 "format": "json",
             },
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         data = r.json().get("data") or []
@@ -2566,7 +2630,7 @@ def device_folly():
                 "interval": "hilo",
                 "format": "json",
             },
-            timeout=8,
+            timeout=5,
         )
         r.raise_for_status()
         for p in r.json().get("predictions", []):
@@ -2661,7 +2725,7 @@ def device_lake():
 
     lvl = tgt = full = dt = df = lip = None
     try:
-        r = requests.get(DUKE_LEVELS, timeout=8)
+        r = requests.get(DUKE_LEVELS, timeout=5)
         r.raise_for_status()
         for lk in r.json():
             if "NORMAN" in (lk.get("LakeName") or "").upper():
@@ -2781,8 +2845,12 @@ def device_sky(lat: float = 35.58, lon: float = -80.81):
 
 
 @api_router.get("/device/vip")
-def device_vip(lat: float = 35.58, lon: float = -80.81, r: float = 60):
-    return _sky.device_vip(lat, lon, max(5.0, min(150.0, r)))
+def device_vip(lat: float = 35.58, lon: float = -80.81, r: float = 60, response: Response = None):
+    out = _sky.device_vip(lat, lon, max(5.0, min(150.0, r)))
+    if response is not None:
+        s_max, swr = _polling.vip_ttl(_polling.et_now())
+        _polling.apply_edge(response, s_max, swr)
+    return out
 
 
 # ---- Mom Wall daily content (firmware 1.2.0 simple mode + mom-app) ---------
@@ -2863,6 +2931,19 @@ app.include_router(api_router)
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+@app.middleware("http")
+async def _edge_cache_static(request: Request, call_next):
+    """CDN caching for the slow-moving GET endpoints (folly, lake, tv, sky,
+    weather, pinned flight). Dynamic ones (scores, planes, quotes, markets,
+    vip) set their own TTL inside the handler. Errors are never cached."""
+    resp = await call_next(request)
+    if request.method == "GET" and resp.status_code == 200 and "cache-control" not in resp.headers:
+        t = _polling.static_ttl(request.url.path, _polling.et_now())
+        if t:
+            _polling.apply_edge(resp, t[0], t[1])
+    return resp
+
 
 app.add_middleware(
     CORSMiddleware,

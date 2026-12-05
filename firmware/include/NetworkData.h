@@ -100,11 +100,26 @@ class NetworkData {
     // Mom Wall simple mode (1.2.0): its own, smaller schedule. Teams, stocks,
     // markets, VIP, lake and tides are never fetched; planes only while the
     // Planes toggle is on (locked to 3 mi around 28117 in fetchPlanes).
+    // CPU diet (1.2.24 / 1.3.5): polls are slower, and overnight (11 PM-6 AM
+    // Eastern) slower still. The server also CDN-caches every feed, so even a
+    // wall on older firmware costs the backend very little.
+    bool quiet = false, mktOpen = true;
+    if (clockValid_) {
+      struct tm lt;
+      if (getLocalTime(&lt, 0)) {
+        quiet = lt.tm_hour >= 23 || lt.tm_hour < 6;
+        const int mins = lt.tm_hour * 60 + lt.tm_min;
+        mktOpen = !marketsClosedDay(lt.tm_wday) && mins >= 570 && mins < 960;   // 9:30-16:00 ET
+      }
+    }
+    const unsigned long planesEvery  = quiet ? 300000UL : 60000UL;
+    const unsigned long weatherEvery = quiet ? 3600000UL : 1800000UL;
+    const unsigned long skyEvery     = quiet ? 3600000UL : 1800000UL;
     if (g_settings.simpleMode) {
-      if (g_settings.smPlanes && due(now, tPlanes_, 30000)) { settle(now, tPlanes_, 30000, fetchPlanes()); tLastFetch_ = now; return; }
-      if (due(now, tWeather_, 900000)) { settle(now, tWeather_, 900000, fetchWeather());  tLastFetch_ = now; return; }
+      if (g_settings.smPlanes && due(now, tPlanes_, planesEvery)) { settle(now, tPlanes_, planesEvery, fetchPlanes()); tLastFetch_ = now; return; }
+      if (due(now, tWeather_, weatherEvery)) { settle(now, tWeather_, weatherEvery, fetchWeather());  tLastFetch_ = now; return; }
       if (dailyDue(now)) { settle(now, tDaily_, 1800000, fetchDaily()); tLastFetch_ = now; return; }
-      if (g_settings.showMoon && due(now, tSky_, 900000)) { settle(now, tSky_, 900000, fetchSky()); tLastFetch_ = now; return; }
+      if (g_settings.showMoon && due(now, tSky_, skyEvery)) { settle(now, tSky_, skyEvery, fetchSky()); tLastFetch_ = now; return; }
       if (g_settings.smLake && due(now, tLake_, 3600000)) { settle(now, tLake_, 3600000, fetchLake()); tLastFetch_ = now; return; }
       // 1.2.1: Mom Wall shows no TV, so no TV fetch in simple mode.
       return;
@@ -112,13 +127,32 @@ class NetworkData {
     // A fetch only counts as done when it SUCCEEDS. On a skip (low heap) or a
     // failure it is retried in ~30s instead of waiting its full interval
     // (an hour for lake/TV), which is what left the lake page blank.
-    if (due(now, tScores_, 30000))   { settle(now, tScores_, 30000, fetchScores());     tLastFetch_ = now; return; }
-    // VIP alert (interrupt-only): light 60 s poll, server caches adsb.lol 30 s.
-    if (g_settings.vipAlert && due(now, tVip_, 60000)) { settle(now, tVip_, 60000, fetchVip()); tLastFetch_ = now; return; }
-    if (due(now, tPlanes_, 30000))   { settle(now, tPlanes_, 30000, fetchPlanes());     tLastFetch_ = now; return; }
-    if (due(now, tQuotes_, 120000))  { settle(now, tQuotes_, 120000, fetchQuotes());    tLastFetch_ = now; return; }
-    if (g_settings.showMarkets && due(now, tMarkets_, 60000)) { settle(now, tMarkets_, 60000, fetchMarkets()); tLastFetch_ = now; return; }
-    if (due(now, tWeather_, 900000)) { settle(now, tWeather_, 900000, fetchWeather());  tLastFetch_ = now; return; }
+    // Scores: the SERVER says when to ask again ("np": 60 s while one of our
+    // teams is live, up to an hour when nothing is on). Re-poll right away if
+    // the followed teams / tickers were edited in the app.
+    if (now - tChk_ > 5000UL) {   // throttled: avoids String churn on every loop pass
+      tChk_ = now;
+      const String teamsNow = csvTeams();
+      if (teamsNow != scoresFor_) { scoresFor_ = teamsNow; tScores_ = 0; }
+      String stocksNow;
+      for (int i = 0; i < 8; i++) stocksNow += g_settings.stocks[i] + ",";
+      if (stocksNow != quotesFor_) { quotesFor_ = stocksNow; tQuotes_ = 0; }
+    }
+    if (due(now, tScores_, scoresEveryMs_))   { settle(now, tScores_, scoresEveryMs_, fetchScores());     tLastFetch_ = now; return; }
+    // VIP alert (interrupt-only): light poll, server caches adsb.lol.
+    const unsigned long vipEvery = quiet ? 600000UL : 120000UL;
+    if (g_settings.vipAlert && due(now, tVip_, vipEvery)) { settle(now, tVip_, vipEvery, fetchVip()); tLastFetch_ = now; return; }
+    if (due(now, tPlanes_, planesEvery))   { settle(now, tPlanes_, planesEvery, fetchPlanes());     tLastFetch_ = now; return; }
+    // Stocks: 3 min while the market is open; 15 min otherwise (crypto 10 min);
+    // overnight 1 h (crypto 10 min).
+    bool crypto = false;
+    for (int i = 0; i < 8; i++) if (g_settings.stocks[i].length() && tradesOnWeekends(g_settings.stocks[i].c_str())) crypto = true;
+    unsigned long quotesEvery = mktOpen ? 180000UL : (quiet ? 3600000UL : 900000UL);
+    if (crypto && quotesEvery > 600000UL) quotesEvery = 600000UL;
+    if (due(now, tQuotes_, quotesEvery))  { settle(now, tQuotes_, quotesEvery, fetchQuotes());    tLastFetch_ = now; return; }
+    const unsigned long marketsEvery = mktOpen ? 180000UL : 1800000UL;
+    if (g_settings.showMarkets && due(now, tMarkets_, marketsEvery)) { settle(now, tMarkets_, marketsEvery, fetchMarkets()); tLastFetch_ = now; return; }
+    if (due(now, tWeather_, weatherEvery)) { settle(now, tWeather_, weatherEvery, fetchWeather());  tLastFetch_ = now; return; }
     if (due(now, tFolly_, 1800000))  { settle(now, tFolly_, 1800000, fetchFolly());     tLastFetch_ = now; return; }
     if (due(now, tLake_, 3600000))   { settle(now, tLake_, 3600000, fetchLake());       tLastFetch_ = now; return; }
     // 1.3.0 Trivia: daily slides on main walls. Extra heap guard on top of
@@ -128,7 +162,7 @@ class NetworkData {
       if (ESP.getFreeHeap() < 60000) { tDaily_ = now | 1; }   // retry next 30 min window
       else { settle(now, tDaily_, 1800000, fetchDaily()); tLastFetch_ = now; return; }
     }
-    if ((g_settings.showMoon || g_settings.showIss) && due(now, tSky_, 900000)) { settle(now, tSky_, 900000, fetchSky()); tLastFetch_ = now; return; }
+    if ((g_settings.showMoon || g_settings.showIss) && due(now, tSky_, skyEvery)) { settle(now, tSky_, skyEvery, fetchSky()); tLastFetch_ = now; return; }
     if (due(now, tTv_, 3600000))     { settle(now, tTv_, 3600000, fetchTv());           tLastFetch_ = now; return; }
     if (g_settings.trackFlight && g_settings.flightIdent.length()) {
       if (g_settings.flightIdent != flightFor_) { flightFor_ = g_settings.flightIdent; tFlight_ = 0; g_settings.flightOk = -1; }
@@ -180,6 +214,9 @@ class NetworkData {
   unsigned long tScores_ = 0, tQuotes_ = 0, tWeather_ = 0, tPlanes_ = 0, tTv_ = 0;
   unsigned long tFlight_ = 0, tSky_ = 0, tVip_ = 0, tDaily_ = 0;
   String flightFor_;
+  unsigned long tChk_ = 0;
+  String scoresFor_, quotesFor_;                     // detect team / ticker edits
+  unsigned long scoresEveryMs_ = 60000UL;            // server-driven ("np"); 1 min until told
   unsigned long tFolly_ = 0, tLake_ = 0, tMarkets_ = 0;
   unsigned long tLastFetch_ = 0;
   bool clockSynced_ = false;   // NTP started once Wi-Fi is up (any path)
@@ -300,7 +337,16 @@ class NetworkData {
     PSRAM_JSON(filter);
     JsonObject ft = filter["t"].add<JsonObject>();
     for (const char *k : {"c", "s", "h", "l", "r", "k", "o", "op", "ha", "or", "st", "nd", "nt", "wn"}) ft[k] = true;
+    filter["np"] = true;
     if (!getJson("/api/device/scores?teams=" + enc(teams), doc, EP_SCORES, &filter)) return false;
+    {
+      // Server poll hint (seconds): 60 while a followed game is live, longer
+      // when nothing is on. Absent (older backend) -> 1 minute.
+      long np = doc["np"] | 60;
+      if (np < 60) np = 60;
+      if (np > 3600) np = 3600;
+      scoresEveryMs_ = (unsigned long)np * 1000UL;
+    }
     const uint32_t nowEpoch = (uint32_t)time(nullptr);
     // Store per-team (aligned to g_settings.teams[]) so the display can show
     // the team abbr with its own record + next game / live score.

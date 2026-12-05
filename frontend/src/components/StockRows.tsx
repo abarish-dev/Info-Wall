@@ -127,7 +127,7 @@ export function StockRows({
       }
     };
     load();
-    const id = setInterval(load, 60000);
+    const id = setInterval(load, 120000);
     return () => {
       alive = false;
       clearInterval(id);

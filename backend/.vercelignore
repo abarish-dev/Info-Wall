@@ -6,3 +6,4 @@ pytest.ini
 .env
 .venv/
 venv/
+fw-staged/

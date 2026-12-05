@@ -8,9 +8,9 @@
 #pragma once
 // Mom's Wall (simple channel) builds carry their own version line.
 #ifdef INFOWALL_SIMPLE_BUILD
-#define INFOWALL_FW_VERSION "1.2.23"
+#define INFOWALL_FW_VERSION "1.2.24"
 #else
-#define INFOWALL_FW_VERSION "1.3.4"
+#define INFOWALL_FW_VERSION "1.3.5"
 #endif
 // Build-variant suffix shown on the boot screen only (not used for OTA).
 #ifndef INFOWALL_FW_TAG
