@@ -7,8 +7,10 @@ Every deploy of **info-wall-api** must go through the guard:
 /workspace/bin/vercel-deploy-guarded --prod --yes --scope abarish-5280 --project info-wall-api
 ```
 
-- Runs `/workspace/bin/vercel-cpu-guard` first. It BLOCKS (exit 1) if rolling-30d CPU is >= 60% of the normal 4h limit,
-  if the 24h burn rate projects > 80% before the period resets, or if the team is paused/soft-blocked. WARNS at >= 40%.
+- Runs `/workspace/bin/vercel-cpu-guard` first. It BLOCKS (exit 1) if rolling-30d CPU is >= 60% of the *effective*
+  Hobby limit (4h times any active Vercel boost; currently 12h until 2027-01-04, then automatically 4h again),
+  if the 24h burn rate projects > 80% of that limit by the reset/boost-expiry date, or if the team is paused/soft-blocked.
+  WARNS at >= 40%. Pass `--limit-basis normal` only to force the plain 4h cap.
 - A block is overridden only with an explicit `--override-cpu-guard` (logged to `/workspace/state/vercel-watchdog/log.jsonl`).
 - `/workspace/bin/vercel-cpu-watchdog` (scheduled routine) pauses non-essential projects before Vercel does.
 - CPU is a proxy (invocations x ~35 ms); Vercel's dashboard is authoritative. No tokens are used or printed.
