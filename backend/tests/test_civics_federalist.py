@@ -17,8 +17,7 @@ import dy_layout as L  # noqa: E402
 FACTS = json.loads((ROOT / "daily" / "civics_facts.json").read_text())
 QUOTES = json.loads((ROOT / "daily" / "federalist_quotes.json").read_text())
 OFFICIAL = re.compile(r"^https://([\w.-]+\.)?(gov|edu)/|^https://(www\.)?(archives\.gov|supremecourt\.gov)/")
-FED51 = ("If men were angels, no government would be necessary. If angels were to govern men, "
-         "neither external nor internal controls on government would be necessary.")
+FED51 = "If men were angels, no government would be necessary."
 FW = ROOT.parent / "firmware" / "include" / "DisplayManager.h"
 
 
@@ -56,8 +55,8 @@ def test_panel_safe_ascii_and_fit():
             assert "^" not in s
         ok, msg = L.fits(f["title"], f["topic"], f["text"])
         assert ok, (f["id"], msg)
-        assert L.pages(f["topic"], f["text"]) <= 2, f["id"]   # <= 24 s at the default 12 s/page
-        assert len(L.wrap(f["text"])) != 6, f["id"]           # 6 lines = a lonely 1-line second page
+        assert L.pages(f["topic"], f["text"]) == 1, f["id"]   # 1 page so a blocking fetch can't steal page 2
+        assert 1 <= len(L.wrap(f["text"])) <= 5, f["id"]
 
 
 def test_federalist_all_85_papers_verbatim_source_and_fit():
@@ -75,6 +74,7 @@ def test_federalist_all_85_papers_verbatim_source_and_fit():
         assert q["text"] == daily.ascii_(q["text"]) and "^" not in q["text"]
         ok, msg = L.fits(q["title"], q["author"], f'"{q["text"]}"')   # quote marks included
         assert ok, (n, msg)
+        assert L.pages(q["author"], f'"{q["text"]}"') == 1, n          # 1 page: 12 s hold, no leftover page
 
 
 def test_federalist_51_exact_and_first_in_rotation():
@@ -130,7 +130,7 @@ def test_device_payload_federalist_day():
     assert d == dt.date(2026, 11, 28)
     assert p["pt"] == "FEDERALIST 51" and p["ps"] == "James Madison"
     assert p["px"] == f'"{FED51}"'
-    assert L.fits(p["pt"], p["ps"], p["px"])[0] and L.pages(p["ps"], p["px"]) == 2
+    assert L.fits(p["pt"], p["ps"], p["px"])[0] and L.pages(p["ps"], p["px"]) == 1
 
 
 def test_device_payload_civics_day_and_sports_day():

@@ -4,7 +4,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Size of the Court",
-  "text": "The Constitution doesn't set the number of Justices; Congress does. The number has ranged from 5 to 10 and has been 9 since 1869.",
+  "text": "The Constitution doesn't set the number of Justices; Congress does. It has been 9 since 1869.",
   "sources": [
    "https://www.supremecourt.gov/about/faq_general.aspx",
    "https://www.fjc.gov/history/courts/supreme-court-united-states-legislative-history"
@@ -17,7 +17,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "Size of the House",
-  "text": "The Constitution doesn't fix the size of the House. A 1929 law set it at 435, where it has stayed apart from a brief 437 in 1959-63.",
+  "text": "The Constitution doesn't fix the size of the House. A 1929 law set it at 435 members.",
   "sources": [
    "https://history.house.gov/Historical-Highlights/1901-1950/The-Permanent-Apportionment-Act-of-1929/",
    "https://www.congress.gov/crs-product/IN11547"
@@ -30,7 +30,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "No Cabinet Clause",
-  "text": "The word \"Cabinet\" never appears in the Constitution. It only says the President may ask department heads for written advice.",
+  "text": "The word \"Cabinet\" never appears in the Constitution at all.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -42,7 +42,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "No Job Requirements",
-  "text": "The Constitution sets no age, schooling or profession rules for Justices. A Justice needn't be a lawyer, though all have been trained in law.",
+  "text": "The Constitution sets no age, schooling or profession rules for Justices. A Justice need not be a lawyer.",
   "sources": [
    "https://www.supremecourt.gov/about/faq_general.aspx"
   ],
@@ -67,7 +67,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Presidential Oath",
-  "text": "The presidential oath written in the Constitution doesn't include \"So help me God.\" Those four words are not in the text of Article II.",
+  "text": "The presidential oath in Article II does not include \"So help me God.\"",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -79,7 +79,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Court Without a Home",
-  "text": "The Supreme Court had no building of its own until 1935, its 146th year. It borrowed space, mostly in the Capitol, until then.",
+  "text": "The Supreme Court had no building of its own until 1935. For 145 years it mostly sat in the Capitol.",
   "sources": [
    "https://www.supremecourt.gov/about/buildinghistory.aspx"
   ],
@@ -91,7 +91,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "Where Reps Live",
-  "text": "A Representative must live in the state they represent, but the Constitution doesn't require living in their district.",
+  "text": "A Representative must live in the state they represent, but need not live in their district.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -103,7 +103,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Veto Champion",
-  "text": "Franklin D. Roosevelt vetoed 635 bills, more than any other President: 372 regular vetoes and 263 pocket vetoes, over 12 years.",
+  "text": "Franklin D. Roosevelt vetoed 635 bills, more than any other President, over 12 years in office.",
   "sources": [
    "https://www.senate.gov/legislative/vetoes/vetoCounts.htm"
   ],
@@ -115,7 +115,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Chief Justice Title",
-  "text": "The official title is Chief Justice of the United States, not Chief Justice of the Supreme Court. Congress began using it in 1866.",
+  "text": "The official title is Chief Justice of the United States, not Chief Justice of the Supreme Court.",
   "sources": [
    "https://www.fjc.gov/history/administration/administrative-bodies-office-chief-justice-1789-present"
   ],
@@ -127,7 +127,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "27th Amendment",
-  "text": "Congress proposed the 27th Amendment, about its own pay, in 1789. It was finally ratified in 1992, more than 200 years later.",
+  "text": "Congress proposed the 27th Amendment, about its own pay, in 1789. States ratified it in 1992.",
   "sources": [
    "https://history.house.gov/Historical-Highlights/1700s/The-27th-Amendment/",
    "https://www.archives.gov/publications/prologue/2017/spring/historian-27-amendment"
@@ -140,7 +140,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Two Numbers",
-  "text": "Grover Cleveland is counted as both the 22nd and the 24th President, because his two terms in office were not back to back.",
+  "text": "Grover Cleveland is both the 22nd and 24th President; his two terms were not consecutive.",
   "sources": [
    "https://www.whitehouse.gov/presidents/grover-cleveland/"
   ],
@@ -152,7 +152,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Impeached Justice",
-  "text": "Samuel Chase is the only Supreme Court Justice ever impeached. The House impeached him in 1804; the Senate acquitted him in 1805.",
+  "text": "Samuel Chase is the only Supreme Court Justice ever impeached. The Senate acquitted him.",
   "sources": [
    "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-chase.htm",
    "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-list.htm"
@@ -165,7 +165,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "Filibuster Math",
-  "text": "Since 1975, ending a Senate filibuster has taken 60 of the 100 votes. Before that, it took two-thirds of the senators who were voting.",
+  "text": "Since 1975, ending a Senate filibuster has taken 60 votes, not a simple majority.",
   "sources": [
    "https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm"
   ],
@@ -177,7 +177,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Term Limits",
-  "text": "Until the 22nd Amendment was ratified in 1951, the Constitution set no limit on how many terms a President could serve.",
+  "text": "Until the 22nd Amendment in 1951, a President could serve any number of terms.",
   "sources": [
    "https://www.archives.gov/education/lessons/inaugural-quiz/answer-01.html",
    "https://www.archives.gov/founding-docs/constitution-transcript"
@@ -190,7 +190,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Marbury v. Madison",
-  "text": "Marbury v. Madison (1803) was the first case in which the Supreme Court struck down a law passed by Congress. John Marshall wrote the opinion.",
+  "text": "Marbury v. Madison (1803) was the first time the Supreme Court struck down an act of Congress.",
   "sources": [
    "https://www.fjc.gov/history/cases/cases-that-shaped-the-federal-courts/marbury-v-madison"
   ],
@@ -202,7 +202,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "Longest Speech",
-  "text": "Sen. Cory Booker holds the Senate's longest-speech record: 25 hours, 5 minutes in 2025. Strom Thurmond's 1957 mark was 24h 18m.",
+  "text": "Cory Booker's 25h 5m speech in 2025 broke Thurmond's 1957 Senate record of 24h 18m.",
   "sources": [
    "https://www.senate.gov/legislative/AllNightSessions.htm"
   ],
@@ -214,7 +214,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "President and Chief",
-  "text": "William Howard Taft was President (1909-1913) and later Chief Justice (1921-1930), the only person to lead both branches.",
+  "text": "William Howard Taft is the only person to serve as both President and, later, Chief Justice.",
   "sources": [
    "https://www.whitehouse.gov/presidents/william-howard-taft/",
    "https://www.supremecourt.gov/about/members_text.aspx"
@@ -227,7 +227,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Judges' Terms",
-  "text": "Federal judges serve \"during good Behaviour,\" with no set term, and Congress can't reduce their pay while they're in office.",
+  "text": "Federal judges serve \"during good Behaviour,\" with no set term and no pay cut in office.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript",
    "https://www.supremecourt.gov/visiting/activities/pdf/SupremeCourt101_January2026.pdf"
@@ -252,7 +252,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Impeached Presidents",
-  "text": "Three Presidents have been impeached by the House: Andrew Johnson, Bill Clinton and Donald Trump (twice). None was convicted.",
+  "text": "Three Presidents have been impeached, none convicted: Johnson, Clinton and Trump (twice).",
   "sources": [
    "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-list.htm"
   ],
@@ -264,7 +264,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "First Senate Bill",
-  "text": "The first bill introduced in the Senate became the Judiciary Act of 1789, which set up 13 judicial districts and the federal courts.",
+  "text": "The first Senate bill became the Judiciary Act of 1789, creating the federal courts.",
   "sources": [
    "https://www.supremecourt.gov/about/institution.aspx"
   ],
@@ -276,7 +276,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "First Congresswoman",
-  "text": "Jeannette Rankin of Montana was sworn into the House in 1917, three years before the 19th Amendment gave women the vote.",
+  "text": "Jeannette Rankin of Montana entered the House in 1917, three years before the 19th Amendment.",
   "sources": [
    "https://history.house.gov/HistoricalHighlight/Detail/35877",
    "https://history.house.gov/HistoricalHighlight/Detail/35873"
@@ -289,7 +289,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Inauguration Day",
-  "text": "The 20th Amendment (1933) changed the inauguration date. Franklin Roosevelt in 1937 was the first President inaugurated on January 20.",
+  "text": "The 20th Amendment moved Inauguration Day to January 20. FDR in 1937 was the first so sworn.",
   "sources": [
    "https://www.archives.gov/education/lessons/inaugural-quiz/answer-07.html"
   ],
@@ -313,7 +313,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "No Nobility",
-  "text": "Congress can't grant titles of nobility, and no federal official may accept one from a foreign state without Congress's consent.",
+  "text": "Congress can't grant titles of nobility. Officials need its consent to accept one from abroad.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -325,7 +325,7 @@
   "branch": "EXECUTIVE BRANCH",
   "title": "EXECUTIVE BRANCH",
   "topic": "Pardon Power",
-  "text": "The President can pardon federal offenses, but not impeachments. The Constitution says \"except in Cases of Impeachment.\"",
+  "text": "The President can pardon federal offenses, but not impeachments.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -337,7 +337,7 @@
   "branch": "JUDICIAL BRANCH",
   "title": "JUDICIAL BRANCH",
   "topic": "Treason",
-  "text": "Treason has a strict test in the Constitution: a conviction needs two witnesses to the same overt act, or a confession in open court.",
+  "text": "A treason conviction needs two witnesses to the same overt act, or a confession in open court.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -349,7 +349,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "Treaties",
-  "text": "The Senate alone approves treaties, by a two-thirds vote of the senators present. The House has no vote, and the President cannot ratify one alone.",
+  "text": "The Senate alone approves treaties, by a two-thirds vote of those present. The House has no vote.",
   "sources": [
    "https://www.archives.gov/founding-docs/constitution-transcript"
   ],
@@ -361,7 +361,7 @@
   "branch": "LEGISLATIVE BRANCH",
   "title": "LEGISLATIVE BRANCH",
   "topic": "Tie-Breaking VP",
-  "text": "The Vice President votes in the Senate only to break ties. The first Vice President, John Adams, did it 29 times.",
+  "text": "The Vice President votes in the Senate only to break ties. John Adams did it 29 times.",
   "sources": [
    "https://www.senate.gov/about/resources/pdf/vice-president-tie-votes-1789-present.pdf",
    "https://www.senate.gov/legislative/TieVotes.htm"
